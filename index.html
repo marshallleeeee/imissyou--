@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>♥</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+      :root {
+        --pink-bubblegum: #F7B6CE;
+        --white-warm: #FFF9FB;
+        --pink-blush: #FCE8F0;
+        --pink-strawberry: #E98DB1;
+        --rose-muted: #A64E75;
+        --rose-deep: #5C233C;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body,
+      #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        background-color: var(--white-warm);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--rose-deep);
+      }
+
+      .font-display {
+        font-family: 'Fredoka', sans-serif;
+      }
+
+      .font-pixel {
+        font-family: 'Silkscreen', monospace;
+      }
+
+      .bg-halftone-pink {
+        background-image: radial-gradient(#E98DB1 1.35px, transparent 1.35px);
+        background-size: 16px 16px;
+      }
+
+      .paper-lined {
+        background-color: #FFFDFD;
+        background-image:
+          linear-gradient(90deg, transparent 34px, rgba(247, 182, 206, 0.45) 34px, rgba(247, 182, 206, 0.45) 36px, transparent 36px),
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 31px,
+            rgba(233, 141, 177, 0.22) 32px
+          );
+      }
+
+      .paper-grain {
+        background-image: radial-gradient(rgba(166, 78, 117, 0.06) 1px, transparent 0);
+        background-size: 12px 12px;
+      }
+
+      .washi-tape {
+        background: linear-gradient(
+          135deg,
+          rgba(247, 182, 206, 0.78) 0%,
+          rgba(252, 232, 240, 0.88) 50%,
+          rgba(233, 141, 177, 0.75) 100%
+        );
+        box-shadow: 0 2px 6px rgba(166, 78, 117, 0.12);
+        backdrop-filter: blur(2px);
+      }
+
+      @keyframes floatSlow {
+        0%, 100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(2.5deg);
+        }
+      }
+
+      @keyframes floatReverse {
+        0%, 100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(9px) rotate(-2.5deg);
+        }
+      }
+
+      @keyframes sparkleTwinkle {
+        0%, 100% {
+          opacity: 0.35;
+          transform: scale(0.85) rotate(0deg);
+        }
+        50% {
+          opacity: 0.95;
+          transform: scale(1.15) rotate(15deg);
+        }
+      }
+
+      @keyframes eqBar {
+        0%, 100% {
+          transform: scaleY(0.35);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+
+      .animate-float-slow {
+        animation: floatSlow 5.5s ease-in-out infinite;
+      }
+
+      .animate-float-reverse {
+        animation: floatReverse 6.5s ease-in-out infinite;
+      }
+
+      .animate-sparkle {
+        animation: sparkleTwinkle 3.2s ease-in-out infinite;
+      }
+
+      .eq-bar-1 {
+        animation: eqBar 0.85s ease-in-out infinite;
+        transform-origin: bottom;
+      }
+      .eq-bar-2 {
+        animation: eqBar 0.65s ease-in-out 0.15s infinite;
+        transform-origin: bottom;
+      }
+      .eq-bar-3 {
+        animation: eqBar 0.95s ease-in-out 0.3s infinite;
+        transform-origin: bottom;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate-float-slow,
+        .animate-float-reverse,
+        .animate-sparkle,
+        .eq-bar-1,
+        .eq-bar-2,
+        .eq-bar-3 {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useCallback } = React;
+
+      /* ---------------- Background & Decorative SVG Elements ---------------- */
+      function SparkleSvg({ className = '' }) {
+        return (
+          <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+            <path
+              d="M16 2C17.2 10.6 21.4 14.8 30 16C21.4 17.2 17.2 21.4 16 30C14.8 21.4 10.6 17.2 2 16C10.6 14.8 14.8 10.6 16 2Z"
+              fill="currentColor"
+            />
+          </svg>
+        );
+      }
+
+      function HeartDoodleSvg({ className = '' }) {
+        return (
+          <svg viewBox="0 0 36 32" fill="none" className={className} aria-hidden="true">
+            <path
+              d="M18 29.5C18 29.5 4 20.4 4 10.6C4 6.4 7.3 3.5 11.2 3.5C14.2 3.5 16.7 5.1 18 7.5C19.3 5.1 21.8 3.5 24.8 3.5C28.7 3.5 32 6.4 32 10.6C32 20.4 18 29.5 18 29.5Z"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        );
+      }
+
+      function QuestionMarkShape({ className = '' }) {
+        return (
+          <svg viewBox="0 0 120 160" fill="none" className={className} aria-hidden="true">
+            <path
+              d="M34 46C34 27.2 48.5 16 66 16C84.5 16 97 27.8 97 44.5C97 64.5 72 71.5 72 93"
+              stroke="currentColor"
+              strokeWidth="18"
+              strokeLinecap="round"
+            />
+            <circle cx="72" cy="126" r="11" fill="currentColor" />
+          </svg>
+        );
+      }
+
+      function BackgroundDecor({ variant }) {
+        const containerRef = useRef(null);
+
+        useEffect(() => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !containerRef.current || !window.gsap) return;
+
+          const handleMove = (e) => {
+            const { clientX, clientY } = e;
+            const normX = (clientX / window.innerWidth - 0.5) * 2;
+            const normY = (clientY / window.innerHeight - 0.5) * 2;
+
+            gsap.to('.parallax-layer-1', {
+              x: normX * -14,
+              y: normY * -12,
+              duration: 0.9,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+
+            gsap.to('.parallax-layer-2', {
+              x: normX * 20,
+              y: normY * 18,
+              duration: 1.1,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+          };
+
+          window.addEventListener('mousemove', handleMove, { passive: true });
+          return () => window.removeEventListener('mousemove', handleMove);
+        }, [variant]);
+
+        return (
+          <div
+            ref={containerRef}
+            className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+            aria-hidden="true"
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  variant === 'closing'
+                    ? 'radial-gradient(circle at 20% 15%, #FCE8F0 0%, #FFF9FB 48%, #FDECF3 100%)'
+                    : 'radial-gradient(circle at 80% 12%, #FCE8F0 0%, #FFF9FB 50%, #F7B6CE33 100%)',
+              }}
+            />
+
+            <div className="parallax-layer-1 absolute -top-16 -right-16 h-64 w-64 rounded-full bg-[#F7B6CE]/30 blur-2xl animate-float-slow" />
+            <div className="parallax-layer-2 absolute bottom-10 -left-20 h-72 w-72 rounded-full bg-[#FCE8F0]/80 blur-2xl animate-float-reverse" />
+
+            {variant === 'entrance' && (
+              <>
+                <div className="parallax-layer-1 absolute -left-8 top-14 h-44 w-44 rounded-3xl bg-halftone-pink opacity-35 -rotate-12" />
+                <div className="parallax-layer-2 absolute -right-6 top-20 text-[#F7B6CE]/45 rotate-12 animate-float-slow">
+                  <QuestionMarkShape className="h-36 w-28 sm:h-48 sm:w-36" />
+                </div>
+                <div className="parallax-layer-1 absolute -left-4 bottom-24 text-[#E98DB1]/30 -rotate-12 animate-float-reverse">
+                  <QuestionMarkShape className="h-28 w-24 sm:h-40 sm:w-32" />
+                </div>
+                <svg
+                  className="parallax-layer-2 absolute right-8 bottom-24 h-28 w-28 text-[#F7B6CE]/50 animate-float-slow"
+                  viewBox="0 0 100 100"
+                  fill="none"
+                >
+                  <path
+                    d="M15 55C28 25 55 75 85 35"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="24" cy="24" r="7" fill="currentColor" />
+                </svg>
+              </>
+            )}
+
+            {variant === 'letter' && (
+              <>
+                <div className="parallax-layer-1 absolute top-12 left-6 h-24 w-36 rounded-2xl bg-halftone-pink opacity-30 rotate-6" />
+                <div className="parallax-layer-2 absolute bottom-20 right-6 text-[#E98DB1]/35 rotate-12 animate-float-slow">
+                  <HeartDoodleSvg className="h-14 w-14" />
+                </div>
+              </>
+            )}
+
+            {variant === 'maze' && (
+              <>
+                <div className="parallax-layer-1 absolute top-10 right-8 h-28 w-28 rounded-full bg-halftone-pink opacity-35" />
+                <div className="parallax-layer-2 absolute bottom-24 left-6 h-24 w-24 rounded-2xl border-2 border-dashed border-[#E98DB1]/40 rotate-12 animate-float-reverse" />
+              </>
+            )}
+
+            {variant === 'closing' && (
+              <>
+                <div className="parallax-layer-1 absolute top-16 left-8 text-[#E98DB1]/35 -rotate-12 animate-float-slow">
+                  <HeartDoodleSvg className="h-12 w-12" />
+                </div>
+                <div className="parallax-layer-2 absolute bottom-28 right-8 text-[#E98DB1]/35 rotate-12 animate-float-reverse">
+                  <HeartDoodleSvg className="h-14 w-14" />
+                </div>
+                <div className="parallax-layer-1 absolute bottom-12 left-12 h-24 w-32 rounded-2xl bg-halftone-pink opacity-25 -rotate-6" />
+              </>
+            )}
+
+            <SparkleSvg className="parallax-layer-2 absolute top-[18%] left-[14%] h-5 w-5 text-[#E98DB1]/65 animate-sparkle" />
+            <SparkleSvg className="parallax-layer-1 absolute top-[26%] right-[16%] h-4 w-4 text-[#A64E75]/50 animate-sparkle" />
+            <SparkleSvg className="parallax-layer-2 absolute bottom-[30%] left-[12%] h-4 w-4 text-[#E98DB1]/60 animate-sparkle" />
+            <SparkleSvg className="parallax-layer-1 absolute bottom-[18%] right-[18%] h-6 w-6 text-[#F7B6CE] animate-sparkle" />
+          </div>
+        );
+      }
+
+      /* ---------------- Music Player ---------------- */
+      function MusicPlayer({ hasInteracted }) {
+        const audioRef = useRef(null);
+        const [isPlaying, setIsPlaying] = useState(false);
+        const [audioAvailable, setAudioAvailable] = useState(true);
+        const [statusNotice, setStatusNotice] = useState(false);
+
+        useEffect(() => {
+          const audio = audioRef.current;
+          if (!audio) return;
+          audio.loop = true;
+          audio.volume = 0.55;
+
+          const handleCanPlay = () => setAudioAvailable(true);
+          const handleError = () => {
+            setAudioAvailable(false);
+            setIsPlaying(false);
+          };
+
+          audio.addEventListener('canplaythrough', handleCanPlay);
+          audio.addEventListener('error', handleError);
+
+          return () => {
+            audio.removeEventListener('canplaythrough', handleCanPlay);
+            audio.removeEventListener('error', handleError);
+          };
+        }, []);
+
+        useEffect(() => {
+          const audio = audioRef.current;
+          if (!hasInteracted || !audio || !audioAvailable || isPlaying) return;
+
+          audio
+            .play()
+            .then(() => {
+              setIsPlaying(true);
+              setStatusNotice(false);
+            })
+            .catch(() => {
+              setIsPlaying(false);
+            });
+        }, [hasInteracted, audioAvailable]);
+
+        const togglePlayback = async () => {
+          const audio = audioRef.current;
+          if (!audio) return;
+
+          if (!audioAvailable) {
+            setStatusNotice(true);
+            window.setTimeout(() => setStatusNotice(false), 2600);
+            return;
+          }
+
+          if (isPlaying) {
+            audio.pause();
+            setIsPlaying(false);
+          } else {
+            try {
+              await audio.play();
+              setIsPlaying(true);
+              setStatusNotice(false);
+            } catch {
+              setAudioAvailable(false);
+              setIsPlaying(false);
+              setStatusNotice(true);
+              window.setTimeout(() => setStatusNotice(false), 2600);
+            }
+          }
+        };
+
+        return (
+          <div className="fixed top-4 right-4 z-40 flex flex-col items-end gap-1.5">
+            <audio ref={audioRef} src="/audio/Harvey - Her's" preload="metadata" />
+            <audio src="Harvey - Her's" controls><audio>
+
+            <button
+              type="button"
+              onClick={togglePlayback}
+              aria-label={isPlaying ? 'Pause music' : 'Play music'}
+              className="group relative flex items-center gap-2.5 rounded-full border-2 border-[#E98DB1] bg-[#FFF9FB]/95 px-3.5 py-2 text-[#5C233C] shadow-[0_6px_20px_rgba(166,78,117,0.16)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A64E75] hover:bg-[#FCE8F0] active:translate-y-0 active:scale-95"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F7B6CE]/60 text-[#A64E75] transition-colors group-hover:bg-[#E98DB1] group-hover:text-white">
+                {isPlaying ? (
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
+                    <rect x="4.5" y="3.5" width="3.5" height="13" rx="1.2" />
+                    <rect x="12" y="3.5" width="3.5" height="13" rx="1.2" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 translate-x-[0.5px]">
+                    <path d="M6 4.2C6 3.5 6.8 3.1 7.4 3.5L15.4 9.3C15.9 9.6 15.9 10.4 15.4 10.7L7.4 16.5C6.8 16.9 6 16.5 6 15.8V4.2Z" />
+                  </svg>
+                )}
+              </span>
+
+              <span className="flex items-end gap-[3px] h-4 px-0.5" aria-hidden="true">
+                <span
+                  className={`w-[3px] rounded-full bg-[#A64E75] transition-all ${
+                    isPlaying ? 'h-3.5 eq-bar-1' : 'h-1.5 opacity-55'
+                  }`}
+                />
+                <span
+                  className={`w-[3px] rounded-full bg-[#E98DB1] transition-all ${
+                    isPlaying ? 'h-4 eq-bar-2' : 'h-2.5 opacity-55'
+                  }`}
+                />
+                <span
+                  className={`w-[3px] rounded-full bg-[#A64E75] transition-all ${
+                    isPlaying ? 'h-3 eq-bar-3' : 'h-1.5 opacity-55'
+                  }`}
+                />
+              </span>
+            </button>
+
+            {statusNotice && (
+              <div className="rounded-xl border border-[#E98DB1]/70 bg-[#FFF9FB]/95 px-3 py-1.5 text-[11px] font-medium text-[#A64E75] shadow-sm backdrop-blur-sm">
+                public/audio/purple-chorus.mp3
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      /* ---------------- Pixel-Art Sprites ---------------- */
+      function CoquetteSprite({ size = 56, className = '' }) {
+        return (
+          <svg
+            width={size}
+            height={size}
+            viewBox="0 0 16 16"
+            shapeRendering="crispEdges"
+            className={`select-none ${className}`}
+            aria-label="Coquette character"
+          >
+            <rect x="4" y="1" width="8" height="2" fill="#6E354E" />
+            <rect x="2" y="3" width="12" height="2" fill="#8A4563" />
+            <rect x="1" y="5" width="3" height="6" fill="#8A4563" />
+            <rect x="12" y="5" width="3" height="6" fill="#8A4563" />
+            <rect x="1" y="11" width="2" height="2" fill="#6E354E" />
+            <rect x="13" y="11" width="2" height="2" fill="#6E354E" />
+            <rect x="10" y="1" width="3" height="2" fill="#FF6FA5" />
+            <rect x="11" y="2" width="1" height="1" fill="#FFE6F0" />
+            <rect x="4" y="4" width="8" height="7" fill="#FFE3EC" />
+            <rect x="4" y="4" width="8" height="2" fill="#8A4563" />
+            <rect x="4" y="6" width="1" height="2" fill="#8A4563" />
+            <rect x="11" y="6" width="1" height="2" fill="#8A4563" />
+            <rect x="5" y="7" width="2" height="2" fill="#4A1D31" />
+            <rect x="9" y="7" width="2" height="2" fill="#4A1D31" />
+            <rect x="5" y="7" width="1" height="1" fill="#FFFFFF" />
+            <rect x="9" y="7" width="1" height="1" fill="#FFFFFF" />
+            <rect x="4" y="9" width="2" height="1" fill="#FF9EBB" />
+            <rect x="10" y="9" width="2" height="1" fill="#FF9EBB" />
+            <rect x="7" y="9" width="2" height="1" fill="#D95D88" />
+            <rect x="5" y="11" width="6" height="2" fill="#FFE3EC" />
+            <rect x="4" y="13" width="8" height="2" fill="#F7B6CE" />
+            <rect x="6" y="13" width="4" height="1" fill="#FFF9FB" />
+            <rect x="7" y="14" width="2" height="1" fill="#FF6FA5" />
+          </svg>
+        );
+      }
+
+      function MascWolfcutSprite({ size = 56, className = '' }) {
+        return (
+          <svg
+            width={size}
+            height={size}
+            viewBox="0 0 16 16"
+            shapeRendering="crispEdges"
+            className={`select-none ${className}`}
+            aria-label="Masc wolfcut character"
+          >
+            <rect x="4" y="1" width="8" height="2" fill="#231F26" />
+            <rect x="2" y="2" width="12" height="2" fill="#322C38" />
+            <rect x="1" y="4" width="3" height="5" fill="#231F26" />
+            <rect x="12" y="4" width="3" height="5" fill="#231F26" />
+            <rect x="1" y="9" width="2" height="3" fill="#322C38" />
+            <rect x="13" y="9" width="2" height="3" fill="#322C38" />
+            <rect x="4" y="4" width="8" height="7" fill="#FAD7C8" />
+            <rect x="4" y="4" width="8" height="2" fill="#231F26" />
+            <rect x="4" y="6" width="2" height="2" fill="#231F26" />
+            <rect x="10" y="6" width="2" height="2" fill="#231F26" />
+            <rect x="5" y="7" width="2" height="2" fill="#1E1820" />
+            <rect x="9" y="7" width="2" height="2" fill="#1E1820" />
+            <rect x="5" y="7" width="1" height="1" fill="#FFF9FB" />
+            <rect x="9" y="7" width="1" height="1" fill="#FFF9FB" />
+            <rect x="7" y="9" width="2" height="1" fill="#C97C7C" />
+            <rect x="5" y="11" width="6" height="2" fill="#FAD7C8" />
+            <rect x="3" y="13" width="10" height="2" fill="#1D1A21" />
+            <rect x="7" y="13" width="2" height="2" fill="#E98DB1" />
+            <rect x="4" y="14" width="2" height="1" fill="#3A3542" />
+            <rect x="10" y="14" width="2" height="1" fill="#3A3542" />
+          </svg>
+        );
+      }
+
+      /* ---------------- Page 1: Password Entrance ---------------- */
+      const INCORRECT_MESSAGES = [
+        'oopsie, that’s not it.',
+        'nope, not this time.',
+        'at this point, just ask me TwT',
+      ];
+
+      function Page1Entrance({ onSuccess }) {
+        const [password, setPassword] = useState('');
+        const [showPassword, setShowPassword] = useState(false);
+        const [showHint, setShowHint] = useState(false);
+        const [wrongCount, setWrongCount] = useState(0);
+        const [errorText, setErrorText] = useState('');
+        const [isUnlocked, setIsUnlocked] = useState(false);
+        const [isFocused, setIsFocused] = useState(false);
+
+        const pageRef = useRef(null);
+        const cardRef = useRef(null);
+        const inputWrapRef = useRef(null);
+        const errorRef = useRef(null);
+        const successRef = useRef(null);
+
+        useEffect(() => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !pageRef.current || !window.gsap) return;
+
+          const ctx = gsap.context(() => {
+            gsap.from('.p1-stagger', {
+              y: 22,
+              opacity: 0,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            });
+          }, pageRef);
+
+          return () => ctx.revert();
+        }, []);
+
+        const triggerIncorrectAnimation = (attemptIndex) => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !window.gsap) return;
+
+          if (inputWrapRef.current) {
+            const distance = attemptIndex === 1 ? 8 : attemptIndex === 2 ? 12 : 15;
+            const repeats = attemptIndex === 1 ? 2 : attemptIndex === 2 ? 3 : 4;
+            gsap.fromTo(
+              inputWrapRef.current,
+              { x: -distance },
+              {
+                x: 0,
+                duration: 0.42,
+                ease: 'elastic.out(1.2, 0.4)',
+                clearProps: 'transform',
+              }
+            );
+            gsap.to(inputWrapRef.current, {
+              keyframes: Array.from({ length: repeats }, (_, i) => ({
+                x: i % 2 === 0 ? distance : -distance,
+                duration: 0.055,
+              })).concat([{ x: 0, duration: 0.07 }]),
+            });
+          }
+
+          if (errorRef.current) {
+            gsap.fromTo(
+              errorRef.current,
+              { opacity: 0, y: 10, scale: 0.96 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.7)' }
+            );
+          }
+        };
+
+        const triggerSuccessCelebration = () => {
+          if (window.confetti) {
+            window.confetti({
+              particleCount: 75,
+              spread: 75,
+              origin: { y: 0.62 },
+              colors: ['#F7B6CE', '#E98DB1', '#FCE8F0', '#A64E75', '#FFF9FB'],
+            });
+          }
+
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !window.gsap) return;
+
+          if (cardRef.current) {
+            gsap.fromTo(
+              cardRef.current,
+              { scale: 0.97 },
+              { scale: 1.02, duration: 0.35, yoyo: true, repeat: 1, ease: 'power2.out' }
+            );
+          }
+
+          if (successRef.current) {
+            gsap.fromTo(
+              successRef.current.children,
+              { opacity: 0, y: 16, scale: 0.92 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.5,
+                stagger: 0.12,
+                ease: 'back.out(1.6)',
+              }
+            );
+          }
+        };
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          if (isUnlocked) return;
+
+          const trimmed = password.trim();
+          if (!trimmed) return;
+
+          if (trimmed.toLowerCase() === 'naykisya') {
+            setErrorText('');
+            setIsUnlocked(true);
+            requestAnimationFrame(() => triggerSuccessCelebration());
+          } else {
+            const nextCount = wrongCount + 1;
+            setWrongCount(nextCount);
+            const msgIndex = Math.min(nextCount - 1, INCORRECT_MESSAGES.length - 1);
+            setErrorText(INCORRECT_MESSAGES[msgIndex]);
+            requestAnimationFrame(() => triggerIncorrectAnimation(Math.min(nextCount, 3)));
+          }
+        };
+
+        const strongBorder = wrongCount > 0 && !isUnlocked;
+
+        return (
+          <section
+            ref={pageRef}
+            className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-between px-4 py-8 sm:py-10"
+          >
+            <div className="p1-stagger flex items-center gap-2 rounded-full border border-[#F7B6CE] bg-[#FCE8F0]/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#A64E75] shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-[#E98DB1]" />
+              <span>psst. over here!</span>
+            </div>
+
+            <div
+              ref={cardRef}
+              className={`p1-stagger relative my-6 w-full rounded-[28px] border-2 bg-[#FFF9FB]/95 p-6 sm:p-8 backdrop-blur-md transition-shadow duration-300 ${
+                isUnlocked
+                  ? 'border-[#E98DB1] shadow-[0_18px_50px_rgba(233,141,177,0.42)]'
+                  : 'border-[#F7B6CE] shadow-[0_14px_38px_rgba(166,78,117,0.12)]'
+              }`}
+            >
+              <div className="washi-tape -top-3 left-1/2 -translate-x-1/2 absolute h-6 w-24 rounded-sm -rotate-2" />
+
+              {!isUnlocked ? (
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  <div className="space-y-1.5 text-center pt-1">
+                    <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#5C233C]">
+                      who are you?
+                    </h1>
+                    <p className="text-sm sm:text-[15px] text-[#A64E75] font-medium">
+                      let’s see if you know your way around here.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="scrapbook-password"
+                      className="block text-xs font-bold uppercase tracking-wider text-[#A64E75]"
+                    >
+                      password, please!
+                    </label>
+
+                    <div
+                      ref={inputWrapRef}
+                      className={`relative flex items-center rounded-2xl border-2 bg-white transition-all duration-200 ${
+                        strongBorder
+                          ? 'border-[#D94E8A] ring-4 ring-[#F7B6CE]/55'
+                          : isFocused
+                          ? 'border-[#A64E75] ring-4 ring-[#FCE8F0]'
+                          : 'border-[#F7B6CE]'
+                      }`}
+                    >
+                      <input
+                        id="scrapbook-password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setIsFocused(false)}
+                        placeholder="go on, take a guess"
+                        autoComplete="off"
+                        className="w-full rounded-2xl bg-transparent py-3.5 pl-4 pr-12 text-base font-medium text-[#5C233C] placeholder-[#E98DB1]/80 focus:outline-none"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="mr-2 flex h-9 w-9 items-center justify-center rounded-xl text-[#A64E75] transition-colors hover:bg-[#FCE8F0] hover:text-[#5C233C]"
+                      >
+                        {showPassword ? (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+
+                    {errorText && (
+                      <div
+                        ref={errorRef}
+                        role="status"
+                        aria-live="polite"
+                        className="flex items-center gap-2 rounded-xl bg-[#FCE8F0] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#A64E75]"
+                      >
+                        <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E98DB1]" />
+                        <span>{errorText}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-dashed border-[#F7B6CE] bg-[#FCE8F0]/45 px-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowHint((prev) => !prev)}
+                      className="flex w-full items-center justify-between text-left text-xs font-semibold text-[#A64E75] hover:text-[#5C233C]"
+                    >
+                      <span>need a clue?</span>
+                      <span className="text-base leading-none">{showHint ? '−' : '+'}</span>
+                    </button>
+                    {showHint && (
+                      <p className="mt-2 border-t border-[#F7B6CE]/60 pt-2 text-xs sm:text-sm font-medium text-[#5C233C]">
+                        someone i happen to adore.
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full rounded-2xl bg-gradient-to-r from-[#E98DB1] via-[#F49AC0] to-[#E98DB1] py-3.5 px-6 font-display text-lg font-semibold text-white shadow-[0_10px_24px_rgba(233,141,177,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(166,78,117,0.35)] active:translate-y-0 active:scale-[0.98]"
+                  >
+                    let’s gooo
+                  </button>
+                </form>
+              ) : (
+                <div ref={successRef} className="space-y-5 py-3 text-center">
+                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FCE8F0] text-[#E98DB1] shadow-inner">
+                    <SparkleSvg className="h-7 w-7" />
+                  </div>
+
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold leading-snug text-[#5C233C]">
+                    THERE SHE IS!!! YOU MADE ITTT!
+                  </h2>
+
+                  <p className="text-sm sm:text-base font-medium text-[#A64E75]">
+                    come on, i’ve got something to show you.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={onSuccess}
+                    className="mt-2 w-full rounded-2xl bg-gradient-to-r from-[#A64E75] to-[#E98DB1] py-3.5 px-6 font-display text-lg font-semibold text-white shadow-[0_10px_26px_rgba(166,78,117,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(166,78,117,0.45)] active:translate-y-0 active:scale-[0.98]"
+                  >
+                    show me!
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <footer className="p1-stagger text-center text-xs font-medium text-[#A64E75]/85">
+              be nice. i tried :p
+            </footer>
+          </section>
+        );
+      }
+
+      /* ---------------- Page 2: The Complaint Letter ---------------- */
+      const COMPLAINT_PARAGRAPHS = [
+        'EXCUSE ME???',
+        'i’d like to file a very serious complaint.',
+        'i’ve been missing you. like, A LOT. and honestly, this is getting ridiculous. :(',
+        'do you have any idea how often you randomly pop into my head? i’ll just be doing my own thing and then suddenly it’s you again. HELLO??? can i get a break???',
+        'and another thing. why am i the one missing you this much? are you not missing me too? because i think that’s VERY unfair of you.',
+        'i miss talking to you, i miss seeing you, and i miss having you around. even if we haven’t known each other for that long, somehow you’ve become someone i keep looking forward to.',
+        'so yeah. i’m a little lost without you around, and i’m starting to think i’ve wandered a bit too far from where i’m supposed to be.',
+        'anyway, if you don’t mind… could you help me find my way back? :(',
+      ];
+
+      function Page2ComplaintLetter({ onContinue }) {
+        const [stage, setStage] = useState('closed');
+        const sectionRef = useRef(null);
+        const envelopeWrapRef = useRef(null);
+        const flapRef = useRef(null);
+        const letterCardRef = useRef(null);
+        const nextBtnRef = useRef(null);
+
+        useEffect(() => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !sectionRef.current || !window.gsap) return;
+
+          const ctx = gsap.context(() => {
+            gsap.from('.p2-intro', {
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            });
+          }, sectionRef);
+
+          return () => ctx.revert();
+        }, []);
+
+        const handleOpenEnvelope = () => {
+          if (stage !== 'closed') return;
+          setStage('opening');
+
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !window.gsap) {
+            setStage('opened');
+            return;
+          }
+
+          const tl = gsap.timeline({
+            onComplete: () => {
+              setStage('opened');
+              if (nextBtnRef.current) {
+                gsap.fromTo(
+                  nextBtnRef.current,
+                  { opacity: 0, y: 12 },
+                  { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
+                );
+              }
+            },
+          });
+
+          if (flapRef.current) {
+            tl.to(flapRef.current, {
+              rotateX: 175,
+              duration: 0.65,
+              ease: 'power2.inOut',
+            });
+          }
+
+          if (letterCardRef.current) {
+            tl.fromTo(
+              letterCardRef.current,
+              { y: 40, scale: 0.94, opacity: 0.4, boxShadow: '0 4px 12px rgba(166,78,117,0.12)' },
+              {
+                y: -12,
+                scale: 1,
+                opacity: 1,
+                boxShadow: '0 24px 50px rgba(166,78,117,0.22)',
+                duration: 0.85,
+                ease: 'power3.out',
+              },
+              '-=0.25'
+            );
+          }
+
+          const paraEls = sectionRef.current?.querySelectorAll('.complaint-para');
+          if (paraEls && paraEls.length > 0) {
+            tl.fromTo(
+              paraEls,
+              { opacity: 0, y: 12 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.45,
+                stagger: 0.14,
+                ease: 'power2.out',
+              },
+              '-=0.35'
+            );
+          }
+        };
+
+        return (
+          <section
+            ref={sectionRef}
+            className="relative z-10 mx-auto flex min-h-dvh w-full max-w-xl flex-col items-center justify-center px-4 py-12"
+          >
+            {stage === 'closed' && (
+              <div className="w-full max-w-md space-y-7 text-center">
+                <div className="p2-intro space-y-2 rounded-3xl border border-[#F7B6CE] bg-[#FFF9FB]/90 px-6 py-5 shadow-[0_10px_28px_rgba(166,78,117,0.1)]">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#5C233C]">
+                    i’ve got a complaint.
+                  </p>
+                  <p className="font-display text-lg sm:text-xl font-medium text-[#A64E75]">
+                    and you’re the one i’m complaining about. :(
+                  </p>
+                </div>
+
+                <div
+                  ref={envelopeWrapRef}
+                  className="p2-intro relative mx-auto w-full max-w-[340px] pt-6"
+                  style={{ perspective: '1000px' }}
+                >
+                  <div className="washi-tape -top-1 right-6 z-20 h-6 w-20 rotate-6 rounded-sm" />
+                  <div className="washi-tape top-8 -left-3 z-20 h-5 w-16 -rotate-12 rounded-sm" />
+
+                  <div className="relative h-52 w-full rounded-3xl border-2 border-[#E98DB1] bg-gradient-to-b from-[#FCE8F0] to-[#F7B6CE] shadow-[0_18px_38px_rgba(166,78,117,0.22)] overflow-hidden">
+                    <div className="mx-auto mt-4 h-36 w-[84%] rounded-t-xl border border-[#F7B6CE] bg-[#FFFDFD] shadow-inner" />
+
+                    <svg
+                      viewBox="0 0 340 208"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      preserveAspectRatio="none"
+                    >
+                      <polygon points="0,208 170,95 340,208" fill="#F7B6CE" stroke="#E98DB1" strokeWidth="2" />
+                      <polygon points="0,0 170,112 0,208" fill="#FCE8F0" stroke="#E98DB1" strokeWidth="2" />
+                      <polygon points="340,0 170,112 340,208" fill="#FCE8F0" stroke="#E98DB1" strokeWidth="2" />
+                    </svg>
+
+                    <div
+                      ref={flapRef}
+                      style={{ transformOrigin: 'top center', transformStyle: 'preserve-3d' }}
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-28"
+                    >
+                      <svg viewBox="0 0 340 115" className="h-full w-full" preserveAspectRatio="none">
+                        <polygon
+                          points="0,0 340,0 170,112"
+                          fill="#F49AC0"
+                          stroke="#E98DB1"
+                          strokeWidth="2.5"
+                        />
+                      </svg>
+                    </div>
+
+                    <div className="pointer-events-none absolute top-[88px] left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#A64E75] text-white shadow-md">
+                      <HeartDoodleSvg className="h-5 w-5" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p2-intro pt-1">
+                  <button
+                    type="button"
+                    onClick={handleOpenEnvelope}
+                    className="rounded-2xl bg-gradient-to-r from-[#E98DB1] to-[#A64E75] px-8 py-3.5 font-display text-lg font-semibold text-white shadow-[0_12px_28px_rgba(166,78,117,0.32)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(166,78,117,0.42)] active:translate-y-0 active:scale-95"
+                  >
+                    open it !!
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {(stage === 'opening' || stage === 'opened') && (
+              <div className="w-full space-y-6">
+                <article
+                  ref={letterCardRef}
+                  className="paper-lined paper-grain relative w-full rounded-[26px] border-2 border-[#F7B6CE] px-6 py-8 sm:px-10 sm:py-10 shadow-[0_22px_50px_rgba(166,78,117,0.18)]"
+                >
+                  <div className="washi-tape -top-3 left-8 h-6 w-24 -rotate-3 rounded-sm" />
+                  <div className="washi-tape -top-3 right-8 h-6 w-20 rotate-3 rounded-sm" />
+
+                  <div className="space-y-4 pl-4 sm:pl-5 text-[15px] sm:text-base leading-[1.8] text-[#5C233C]">
+                    {COMPLAINT_PARAGRAPHS.map((paragraph, idx) => (
+                      <p
+                        key={idx}
+                        className={`complaint-para ${
+                          idx === 0
+                            ? 'font-display text-xl sm:text-2xl font-bold tracking-wide text-[#A64E75]'
+                            : idx === COMPLAINT_PARAGRAPHS.length - 1
+                            ? 'font-semibold text-[#5C233C] pt-1'
+                            : 'font-normal text-[#5C233C]'
+                        }`}
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+
+                {stage === 'opened' && (
+                  <div ref={nextBtnRef} className="flex justify-center pt-1">
+                    <button
+                      type="button"
+                      onClick={onContinue}
+                      aria-label="Continue"
+                      className="group flex items-center gap-2 rounded-full border-2 border-[#E98DB1] bg-[#FFF9FB] px-6 py-3 text-[#A64E75] shadow-[0_8px_22px_rgba(166,78,117,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FCE8F0] hover:text-[#5C233C] active:scale-95"
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#E98DB1] transition-transform group-hover:scale-125" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      }
+
+      /* ---------------- Page 3: Interactive Pixel-Art Maze ---------------- */
+      const MAZE_GRID = [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 1, 0, 1, 0, 1, 0, 1],
+        [1, 0, 1, 0, 0, 0, 1, 0, 1],
+        [1, 0, 1, 1, 1, 0, 1, 0, 1],
+        [1, 0, 0, 0, 0, 0, 0, 0, 1],
+        [1, 1, 1, 0, 1, 1, 1, 0, 1],
+        [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      ];
+
+      const START_POS = { row: 1, col: 1 };
+      const GOAL_POS = { row: 7, col: 7 };
+
+      const PIXEL_FLOWERS = [
+        { row: 2, col: 7, color: '#FF85B3' },
+        { row: 4, col: 1, color: '#E98DB1' },
+        { row: 6, col: 3, color: '#FF9EC4' },
+        { row: 1, col: 5, color: '#E98DB1' },
+      ];
+
+      function Page3PixelMaze({ onContinue }) {
+        const [pos, setPos] = useState(START_POS);
+        const [isDragging, setIsDragging] = useState(false);
+        const [reunionTriggered, setReunionTriggered] = useState(false);
+        const [reunionReady, setReunionReady] = useState(false);
+
+        const gridRef = useRef(null);
+        const sectionRef = useRef(null);
+        const mascReunionRef = useRef(null);
+        const coquetteReunionRef = useRef(null);
+        const celebrationRef = useRef(null);
+
+        useEffect(() => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !sectionRef.current || !window.gsap) return;
+
+          const ctx = gsap.context(() => {
+            gsap.from('.p3-enter', {
+              y: 18,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            });
+          }, sectionRef);
+
+          return () => ctx.revert();
+        }, []);
+
+        const attemptMoveToCell = useCallback(
+          (targetRow, targetCol) => {
+            if (reunionTriggered) return;
+            if (
+              targetRow < 0 ||
+              targetRow >= MAZE_GRID.length ||
+              targetCol < 0 ||
+              targetCol >= MAZE_GRID[0].length
+            ) {
+              return;
+            }
+            if (MAZE_GRID[targetRow][targetCol] === 1) return;
+
+            setPos((prev) => {
+              const dr = Math.abs(targetRow - prev.row);
+              const dc = Math.abs(targetCol - prev.col);
+              if (dr + dc === 1 || (dr === 0 && dc === 0)) {
+                return { row: targetRow, col: targetCol };
+              }
+              if (dr === 1 && dc === 1) {
+                if (MAZE_GRID[prev.row][targetCol] === 0) {
+                  return { row: prev.row, col: targetCol };
+                }
+                if (MAZE_GRID[targetRow][prev.col] === 0) {
+                  return { row: targetRow, col: prev.col };
+                }
+              }
+              return prev;
+            });
+          },
+          [reunionTriggered]
+        );
+
+        const updateFromPointer = useCallback(
+          (clientX, clientY) => {
+            if (!gridRef.current || reunionTriggered) return;
+            const rect = gridRef.current.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            const relY = clientY - rect.top;
+
+            if (relX < 0 || relY < 0 || relX > rect.width || relY > rect.height) return;
+
+            const cellW = rect.width / MAZE_GRID[0].length;
+            const cellH = rect.height / MAZE_GRID.length;
+            const targetCol = Math.min(MAZE_GRID[0].length - 1, Math.max(0, Math.floor(relX / cellW)));
+            const targetRow = Math.min(MAZE_GRID.length - 1, Math.max(0, Math.floor(relY / cellH)));
+
+            setPos((prev) => {
+              if (prev.row === targetRow && prev.col === targetCol) return prev;
+
+              let curR = prev.row;
+              let curC = prev.col;
+              let guard = 0;
+
+              while ((curR !== targetRow || curC !== targetCol) && guard < 20) {
+                guard++;
+                const stepR = curR < targetRow ? curR + 1 : curR > targetRow ? curR - 1 : curR;
+                const stepC = curC < targetCol ? curC + 1 : curC > targetCol ? curC - 1 : curC;
+
+                if (stepR !== curR && MAZE_GRID[stepR][curC] === 0) {
+                  curR = stepR;
+                } else if (stepC !== curC && MAZE_GRID[curR][stepC] === 0) {
+                  curC = stepC;
+                } else {
+                  break;
+                }
+              }
+
+              return { row: curR, col: curC };
+            });
+          },
+          [reunionTriggered]
+        );
+
+        useEffect(() => {
+          if (!isDragging || reunionTriggered) return;
+
+          const onPointerMove = (e) => {
+            updateFromPointer(e.clientX, e.clientY);
+          };
+          const onTouchMove = (e) => {
+            if (e.touches.length > 0) {
+              e.preventDefault();
+              updateFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          };
+          const stopDrag = () => setIsDragging(false);
+
+          window.addEventListener('pointermove', onPointerMove, { passive: true });
+          window.addEventListener('touchmove', onTouchMove, { passive: false });
+          window.addEventListener('pointerup', stopDrag);
+          window.addEventListener('touchend', stopDrag);
+
+          return () => {
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('pointerup', stopDrag);
+            window.removeEventListener('touchend', stopDrag);
+          };
+        }, [isDragging, reunionTriggered, updateFromPointer]);
+
+        useEffect(() => {
+          const handleKeyDown = (e) => {
+            if (reunionTriggered) return;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+              e.preventDefault();
+              attemptMoveToCell(pos.row - 1, pos.col);
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+              e.preventDefault();
+              attemptMoveToCell(pos.row + 1, pos.col);
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+              e.preventDefault();
+              attemptMoveToCell(pos.row, pos.col - 1);
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+              e.preventDefault();
+              attemptMoveToCell(pos.row, pos.col + 1);
+            }
+          };
+
+          window.addEventListener('keydown', handleKeyDown);
+          return () => window.removeEventListener('keydown', handleKeyDown);
+        }, [pos, reunionTriggered, attemptMoveToCell]);
+
+        useEffect(() => {
+          if (pos.row === GOAL_POS.row && pos.col === GOAL_POS.col && !reunionTriggered) {
+            setIsDragging(false);
+            setReunionTriggered(true);
+
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced || !window.gsap) {
+              setReunionReady(true);
+              return;
+            }
+
+            const tl = gsap.timeline({
+              onComplete: () => setReunionReady(true),
+            });
+
+            if (mascReunionRef.current && coquetteReunionRef.current) {
+              tl.fromTo(
+                mascReunionRef.current,
+                { x: -36, opacity: 0.8 },
+                { x: 16, opacity: 1, duration: 0.75, ease: 'back.out(1.4)' }
+              ).fromTo(
+                coquetteReunionRef.current,
+                { x: 36, opacity: 0.8 },
+                { x: -16, opacity: 1, duration: 0.75, ease: 'back.out(1.4)' },
+                '<'
+              );
+            }
+
+            if (celebrationRef.current) {
+              tl.fromTo(
+                celebrationRef.current,
+                { scale: 0.6, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' },
+                '-=0.25'
+              );
+            }
+          }
+        }, [pos, reunionTriggered]);
+
+        const handleReset = () => {
+          setReunionTriggered(false);
+          setReunionReady(false);
+          setIsDragging(false);
+          setPos(START_POS);
+        };
+
+        return (
+          <section
+            ref={sectionRef}
+            className="relative z-10 mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center px-4 py-8"
+          >
+            {!reunionTriggered ? (
+              <div className="w-full space-y-5">
+                <div className="p3-enter rounded-3xl border-2 border-[#F7B6CE] bg-[#FFF9FB]/95 p-4 sm:p-5 text-center shadow-[0_10px_26px_rgba(166,78,117,0.12)]">
+                  <p className="font-pixel text-xs sm:text-sm leading-relaxed text-[#5C233C]">
+                    EXCUSE ME??? I’M LOST. :(and apparently, you’re the only person who knows the way home.help me find my way back to you?
+                  </p>
+                </div>
+
+                <div className="p3-enter relative rounded-[26px] border-2 border-[#E98DB1] bg-[#FCE8F0]/90 p-3 sm:p-4 shadow-[0_16px_38px_rgba(166,78,117,0.18)]">
+                  <div
+                    ref={gridRef}
+                    onPointerDown={(e) => {
+                      setIsDragging(true);
+                      updateFromPointer(e.clientX, e.clientY);
+                    }}
+                    onTouchStart={(e) => {
+                      if (e.touches.length > 0) {
+                        setIsDragging(true);
+                        updateFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+                      }
+                    }}
+                    className="relative grid aspect-square w-full touch-none select-none overflow-hidden rounded-2xl border-2 border-[#A64E75]/40 bg-[#FFFDFD]"
+                    style={{
+                      gridTemplateColumns: `repeat(${MAZE_GRID[0].length}, minmax(0, 1fr))`,
+                      gridTemplateRows: `repeat(${MAZE_GRID.length}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {MAZE_GRID.map((rowArr, rIdx) =>
+                      rowArr.map((cell, cIdx) => {
+                        const isWall = cell === 1;
+                        const isGoal = rIdx === GOAL_POS.row && cIdx === GOAL_POS.col;
+                        const flower = PIXEL_FLOWERS.find((f) => f.row === rIdx && f.col === cIdx);
+
+                        return (
+                          <div
+                            key={`${rIdx}-${cIdx}`}
+                            onClick={() => attemptMoveToCell(rIdx, cIdx)}
+                            className={`relative flex items-center justify-center transition-colors ${
+                              isWall
+                                ? 'bg-gradient-to-br from-[#F7B6CE] to-[#E98DB1] border-[0.5px] border-[#E98DB1]/60 shadow-inner'
+                                : 'bg-[#FFFDFD]'
+                            }`}
+                          >
+                            {!isWall && flower && !isGoal && (
+                              <svg
+                                viewBox="0 0 8 8"
+                                shapeRendering="crispEdges"
+                                className="h-4 w-4 sm:h-5 sm:w-5 pointer-events-none opacity-85"
+                              >
+                                <rect x="3" y="1" width="2" height="2" fill={flower.color} />
+                                <rect x="3" y="5" width="2" height="2" fill={flower.color} />
+                                <rect x="1" y="3" width="2" height="2" fill={flower.color} />
+                                <rect x="5" y="3" width="2" height="2" fill={flower.color} />
+                                <rect x="3" y="3" width="2" height="2" fill="#FFE37A" />
+                              </svg>
+                            )}
+
+                            {isGoal && (
+                              <div className="relative z-10 flex items-center justify-center pointer-events-none animate-float-slow">
+                                <CoquetteSprite size={38} className="sm:w-11 sm:h-11 drop-shadow" />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+
+                    <div
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setIsDragging(true);
+                      }}
+                      onTouchStart={(e) => {
+                        e.stopPropagation();
+                        setIsDragging(true);
+                      }}
+                      style={{
+                        width: `${100 / MAZE_GRID[0].length}%`,
+                        height: `${100 / MAZE_GRID.length}%`,
+                        left: `${(pos.col / MAZE_GRID[0].length) * 100}%`,
+                        top: `${(pos.row / MAZE_GRID.length) * 100}%`,
+                        transition: isDragging ? 'none' : 'left 130ms ease-out, top 130ms ease-out',
+                      }}
+                      className={`absolute z-20 flex cursor-grab items-center justify-center active:cursor-grabbing ${
+                        isDragging ? 'scale-110' : 'scale-100'
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center justify-center rounded-xl p-0.5 transition-shadow ${
+                          isDragging
+                            ? 'bg-[#FCE8F0]/90 ring-2 ring-[#A64E75] shadow-[0_0_16px_rgba(233,141,177,0.9)]'
+                            : 'bg-[#FFF9FB]/70 shadow-sm'
+                        }`}
+                      >
+                        <MascWolfcutSprite size={36} className="sm:w-10 sm:h-10" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p3-enter flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#F7B6CE] bg-[#FFF9FB]/90 p-2 shadow-sm">
+                    <div />
+                    <button
+                      type="button"
+                      aria-label="Move up"
+                      onClick={() => attemptMoveToCell(pos.row - 1, pos.col)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE8F0] text-[#A64E75] hover:bg-[#F7B6CE] active:scale-90"
+                    >
+                      ↑
+                    </button>
+                    <div />
+                    <button
+                      type="button"
+                      aria-label="Move left"
+                      onClick={() => attemptMoveToCell(pos.row, pos.col - 1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE8F0] text-[#A64E75] hover:bg-[#F7B6CE] active:scale-90"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Move down"
+                      onClick={() => attemptMoveToCell(pos.row + 1, pos.col)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE8F0] text-[#A64E75] hover:bg-[#F7B6CE] active:scale-90"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Move right"
+                      onClick={() => attemptMoveToCell(pos.row, pos.col + 1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE8F0] text-[#A64E75] hover:bg-[#F7B6CE] active:scale-90"
+                    >
+                      →
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    aria-label="Reset"
+                    className="flex items-center gap-2 rounded-2xl border-2 border-[#F7B6CE] bg-[#FFF9FB] px-4 py-3 text-[#A64E75] shadow-sm transition-all hover:border-[#E98DB1] hover:bg-[#FCE8F0] hover:text-[#5C233C] active:scale-95"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                    >
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="w-full max-w-md space-y-6 text-center">
+                <div className="relative rounded-[28px] border-2 border-[#E98DB1] bg-[#FFF9FB]/95 px-6 py-8 shadow-[0_18px_46px_rgba(166,78,117,0.2)]">
+                  <div ref={celebrationRef} className="mb-4 flex items-center justify-center gap-3 text-[#E98DB1]">
+                    <SparkleSvg className="h-5 w-5 animate-sparkle" />
+                    <HeartDoodleSvg className="h-7 w-7 text-[#A64E75]" />
+                    <SparkleSvg className="h-5 w-5 animate-sparkle" />
+                  </div>
+
+                  <div className="my-5 flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#F7B6CE] bg-[#FCE8F0]/65 py-6">
+                    <div ref={mascReunionRef} className="animate-float-slow">
+                      <MascWolfcutSprite size={68} className="sm:w-20 sm:h-20" />
+                    </div>
+                    <div ref={coquetteReunionRef} className="animate-float-reverse">
+                      <CoquetteSprite size={68} className="sm:w-20 sm:h-20" />
+                    </div>
+                  </div>
+
+                  <p className="font-pixel text-xs sm:text-sm leading-relaxed text-[#5C233C]">
+                    THERE YOU ARE!!!I MISSED YOU SO MUCH. :( do you know how badly i wanted to see you?
+                  </p>
+                </div>
+
+                {reunionReady && (
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={onContinue}
+                      aria-label="Continue"
+                      className="group flex items-center gap-2 rounded-full border-2 border-[#E98DB1] bg-[#FFF9FB] px-6 py-3 text-[#A64E75] shadow-[0_8px_22px_rgba(166,78,117,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FCE8F0] hover:text-[#5C233C] active:scale-95"
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#E98DB1] transition-transform group-hover:scale-125" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      }
+
+      /* ---------------- Page 4: The Closing Letter ---------------- */
+      const CLOSING_PARAGRAPHS = [
+        'you never have to be anything other than yourself to be adored by me. you don’t have to be at your best all the time, and you never have to feel like you’re too much. you’re enough just the way you are, even on the days when you don’t feel like it.',
+        'and hey, don’t hesitate to ask me for a ride, okay? just tell me when you’re done, and i’ll let you know if i can come get you. i’d love to, really.',
+        'you’ll always have my shoulder to lean on, whether you need to let everything out, tell me about your day, or just have someone sit beside you. even if we don’t say a single word, i’ll still be happy to be there with you.',
+        'i hope you know you can always reach out to me, on the good days and the not-so-good ones. you don’t have to go through everything on your own.',
+        'i’m really glad it’s you. i’ve got your back, okay? always',
+      ];
+
+      function Page4ClosingLetter() {
+        const containerRef = useRef(null);
+        const cardRef = useRef(null);
+
+        useEffect(() => {
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !containerRef.current || !window.gsap) return;
+
+          const ctx = gsap.context(() => {
+            const tl = gsap.timeline();
+
+            if (cardRef.current) {
+              tl.fromTo(
+                cardRef.current,
+                {
+                  opacity: 0,
+                  scaleY: 0.78,
+                  y: 28,
+                  transformOrigin: 'top center',
+                },
+                {
+                  opacity: 1,
+                  scaleY: 1,
+                  y: 0,
+                  duration: 0.85,
+                  ease: 'power3.out',
+                  clearProps: 'transform',
+                }
+              );
+            }
+
+            const paras = containerRef.current?.querySelectorAll('.closing-para');
+            if (paras && paras.length > 0) {
+              tl.fromTo(
+                paras,
+                { opacity: 0, y: 14 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.65,
+                  stagger: 0.28,
+                  ease: 'power2.out',
+                },
+                '-=0.35'
+              );
+            }
+
+            const lastEl = containerRef.current?.querySelector('.closing-final-emphasis');
+            if (lastEl) {
+              tl.fromTo(
+                lastEl,
+                { scale: 0.97 },
+                {
+                  scale: 1.02,
+                  duration: 0.7,
+                  ease: 'power2.out',
+                },
+                '-=0.25'
+              );
+            }
+          }, containerRef);
+
+          return () => ctx.revert();
+        }, []);
+
+        return (
+          <section
+            ref={containerRef}
+            className="relative z-10 mx-auto flex min-h-dvh w-full max-w-xl flex-col items-center justify-center px-4 py-12"
+          >
+            <article
+              ref={cardRef}
+              className="paper-grain relative w-full rounded-[30px] border-2 border-[#F7B6CE] bg-[#FFFDFD]/98 px-6 py-9 sm:px-10 sm:py-12 shadow-[0_24px_60px_rgba(166,78,117,0.16)]"
+            >
+              <div className="washi-tape -top-3 left-1/2 -translate-x-1/2 h-6 w-28 -rotate-1 rounded-sm" />
+
+              <div className="mb-6 flex items-center justify-between text-[#E98DB1]">
+                <SparkleSvg className="h-4 w-4 opacity-75 animate-sparkle" />
+                <HeartDoodleSvg className="h-5 w-5 text-[#A64E75]/70" />
+                <SparkleSvg className="h-4 w-4 opacity-75 animate-sparkle" />
+              </div>
+
+              <div className="space-y-5 text-[15px] sm:text-base leading-[1.88] text-[#5C233C]">
+                {CLOSING_PARAGRAPHS.map((para, idx) => {
+                  const isLast = idx === CLOSING_PARAGRAPHS.length - 1;
+                  return (
+                    <p
+                      key={idx}
+                      className={`closing-para ${
+                        isLast
+                          ? 'closing-final-emphasis mt-7 rounded-2xl border border-[#F7B6CE]/80 bg-[#FCE8F0]/55 px-5 py-4 font-display text-lg sm:text-xl font-semibold tracking-wide text-[#A64E75] text-center'
+                          : 'font-normal text-[#5C233C]'
+                      }`}
+                    >
+                      {para}
+                    </p>
+                  );
+                })}
+              </div>
+            </article>
+          </section>
+        );
+      }
+
+      /* ---------------- Root App ---------------- */
+      function App() {
+        const [page, setPage] = useState(1);
+        const [hasInteracted, setHasInteracted] = useState(false);
+        const stageRef = useRef(null);
+
+        const markInteracted = () => {
+          if (!hasInteracted) {
+            setHasInteracted(true);
+          }
+        };
+
+        const goToPage = (nextPage) => {
+          markInteracted();
+          if (nextPage === page || nextPage < 1 || nextPage > 4) return;
+
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced || !stageRef.current || !window.gsap) {
+            setPage(nextPage);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return;
+          }
+
+          gsap.to(stageRef.current, {
+            opacity: 0,
+            y: -14,
+            duration: 0.28,
+            ease: 'power2.in',
+            onComplete: () => {
+              setPage(nextPage);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+              gsap.fromTo(
+                stageRef.current,
+                { opacity: 0, y: 18 },
+                { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform' }
+              );
+            },
+          });
+        };
+
+        const decorVariant =
+          page === 1 ? 'entrance' : page === 2 ? 'letter' : page === 3 ? 'maze' : 'closing';
+
+        return (
+          <main
+            onPointerDown={markInteracted}
+            onKeyDown={markInteracted}
+            className="relative min-h-dvh w-full overflow-x-hidden bg-[#FFF9FB] text-[#5C233C]"
+          >
+            <BackgroundDecor variant={decorVariant} />
+            <MusicPlayer hasInteracted={hasInteracted} />
+
+            <div ref={stageRef} className="relative z-10 w-full">
+              {page === 1 && <Page1Entrance onSuccess={() => goToPage(2)} />}
+              {page === 2 && <Page2ComplaintLetter onContinue={() => goToPage(3)} />}
+              {page === 3 && <Page3PixelMaze onContinue={() => goToPage(4)} />}
+              {page === 4 && <Page4ClosingLetter />}
+            </div>
+          </main>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
